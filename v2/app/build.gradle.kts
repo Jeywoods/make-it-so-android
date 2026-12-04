@@ -9,6 +9,9 @@ plugins {
     alias(libs.plugins.firebase.crashlytics)
 }
 
+val passkeyServerUrl = (project.findProperty("PASSKEY_SERVER_URL") as String?)
+    ?: "http://10.0.2.2:3000"
+
 android {
     namespace = "com.google.firebase.example.makeitso"
     compileSdk = 34
@@ -19,6 +22,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "WEB_CLIENT_ID", "\"481365515671-cugrcgsn6t3lmu7ejbktp1ndjlpcfme3.apps.googleusercontent.com\"")
+        buildConfigField("String", "PASSKEY_SERVER_URL", "\"$passkeyServerUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -41,6 +46,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -60,6 +66,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play)
+    implementation(libs.googleid)
 
     //Firebase
     implementation(platform(libs.firebase.bom))

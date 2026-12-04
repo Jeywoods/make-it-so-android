@@ -1,5 +1,6 @@
 package com.google.firebase.example.makeitso
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.Firebase
@@ -16,6 +17,7 @@ open class MainViewModel : ViewModel() {
     ) =
         viewModelScope.launch(
             CoroutineExceptionHandler { _, throwable ->
+                Log.e("MakeItSo", "launchCatching error", throwable)
                 Firebase.crashlytics.recordException(throwable)
                 val error = if (throwable.message.isNullOrBlank()) {
                     ErrorMessage.IdError(R.string.generic_error)
