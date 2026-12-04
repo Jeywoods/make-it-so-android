@@ -1,0 +1,19 @@
+{
+  "name": "make-it-so-passkey-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Passkey relying-party server for the Make it So Android app",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^14.1.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "firebase-admin": "^14.5.1"
+  }
+}
