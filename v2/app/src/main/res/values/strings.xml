@@ -12,6 +12,7 @@
 
     <!-- Authentication -->
     <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_in_with_passkey">Sign in with passkey</string>
     <string name="sign_in_with_email">Sign in with email</string>
     <string name="sign_up_text">Don\’t have an account yet? \n Click here to sign up</string>
     <string name="sign_up_with_google">Sign up with Google</string>
@@ -37,7 +38,15 @@
     <string name="settings">Settings</string>
     <string name="sign_in">Sign In</string>
     <string name="sign_out">Sign Out</string>
+    <string name="add_passkey">Add passkey</string>
+    <string name="passkey_added">Passkey added</string>
+    <string name="passkey_add_cancelled">Passkey was not added</string>
+    <string name="passkey_sign_in_cancelled">Passkey sign-in was cancelled or failed</string>
     <string name="delete_account">Delete Account</string>
+    <string name="profile_sign_in_method">Sign-in method</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_name">Account name</string>
+    <string name="profile_uid">User ID</string>
 
     <!-- Delete Account Dialog -->
     <string name="delete_account_title">Delete account</string>

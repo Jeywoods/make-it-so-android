@@ -22,13 +22,7 @@ class TodoListViewModel @Inject constructor(
     val todoItems = todoItemRepository.getTodoItems(authRepository.currentUserIdFlow)
 
     fun loadCurrentUser() {
-        launchCatching {
-            if (authRepository.currentUser == null) {
-                authRepository.createGuestAccount()
-            }
-
-            _isLoadingUser.value = false
-        }
+        _isLoadingUser.value = false
     }
 
     fun updateItem(item: TodoItem) {

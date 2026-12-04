@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -32,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.firebase.example.makeitso.R
 import com.google.firebase.example.makeitso.data.model.ErrorMessage
 import com.google.firebase.example.makeitso.ui.shared.StandardButton
+import com.google.firebase.example.makeitso.ui.shared.findActivity
 import com.google.firebase.example.makeitso.ui.theme.MakeItSoTheme
 import kotlinx.serialization.Serializable
 
@@ -45,12 +48,17 @@ fun SignUpScreen(
     viewModel: SignUpViewModel = hiltViewModel()
 ) {
     val shouldRestartApp by viewModel.shouldRestartApp.collectAsStateWithLifecycle()
+    val activity = LocalContext.current.findActivity()
 
-    if (shouldRestartApp) {
-        openHomeScreen()
-    } else {
+    LaunchedEffect(shouldRestartApp) {
+        if (shouldRestartApp) openHomeScreen()
+    }
+
+    if (!shouldRestartApp) {
         SignUpScreenContent(
-            signUp = viewModel::signUp,
+            signUp = { email, password, repeatPassword, onError ->
+                viewModel.signUp(activity, email, password, repeatPassword, onError)
+            },
             showErrorSnackbar = showErrorSnackbar
         )
     }
@@ -152,9 +160,6 @@ fun SignUpScreenContent(
                 )
 
                 Spacer(Modifier.size(16.dp))
-
-                //TODO: Uncomment line below when Google Authentication is implemented
-                //AuthWithGoogleButton(R.string.sign_up_with_google) { }
             }
         }
     }

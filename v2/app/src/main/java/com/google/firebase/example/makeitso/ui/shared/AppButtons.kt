@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -33,6 +35,31 @@ fun AuthWithGoogleButton(@StringRes label: Int, onButtonClick: () -> Unit) {
             painter = painterResource(id = R.drawable.google_g),
             modifier = Modifier.padding(horizontal = 16.dp),
             contentDescription = "Google logo"
+        )
+
+        Text(
+            text = stringResource(label),
+            fontSize = 16.sp,
+            modifier = Modifier.padding(vertical = 6.dp)
+        )
+    }
+}
+
+@Composable
+fun AuthWithPasskeyButton(@StringRes label: Int, onButtonClick: () -> Unit) {
+    OutlinedButton(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+        onClick = onButtonClick,
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.White,
+            contentColor = DarkBlue
+        ),
+        border = BorderStroke(1.dp, DarkBlue)
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Lock,
+            contentDescription = null,
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
 
         Text(

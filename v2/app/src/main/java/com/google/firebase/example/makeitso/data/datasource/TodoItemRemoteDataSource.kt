@@ -7,6 +7,7 @@ import com.google.firebase.firestore.toObject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
@@ -16,10 +17,14 @@ class TodoItemRemoteDataSource @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun getTodoItems(currentUserIdFlow: Flow<String?>): Flow<List<TodoItem>> {
         return currentUserIdFlow.flatMapLatest { ownerId ->
-            firestore
-                .collection(TODO_ITEMS_COLLECTION)
-                .whereEqualTo(OWNER_ID_FIELD, ownerId)
-                .dataObjects()
+            if (ownerId == null) {
+                flowOf(emptyList())
+            } else {
+                firestore
+                    .collection(TODO_ITEMS_COLLECTION)
+                    .whereEqualTo(OWNER_ID_FIELD, ownerId)
+                    .dataObjects()
+            }
         }
     }
 

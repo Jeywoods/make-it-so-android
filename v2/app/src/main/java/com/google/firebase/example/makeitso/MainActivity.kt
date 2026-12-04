@@ -12,13 +12,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.google.firebase.example.makeitso.data.model.ErrorMessage
+import com.google.firebase.example.makeitso.data.repository.AuthRepository
 import com.google.firebase.example.makeitso.ui.home.HomeRoute
 import com.google.firebase.example.makeitso.ui.home.HomeScreen
 import com.google.firebase.example.makeitso.ui.settings.SettingsRoute
@@ -34,9 +41,12 @@ import com.google.firebase.example.makeitso.ui.todolist.TodoListRoute
 import com.google.firebase.example.makeitso.ui.todolist.TodoListScreen
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var authRepository: AuthRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -46,6 +56,22 @@ class MainActivity : ComponentActivity() {
             val scope = rememberCoroutineScope()
             val snackbarHostState = remember { SnackbarHostState() }
             val navController = rememberNavController()
+
+            val startDestination: Any = remember {
+                if (authRepository.currentUser != null) TodoListRoute else SignInRoute
+            }
+
+            val user by authRepository.currentUserFlow
+                .collectAsStateWithLifecycle(initialValue = authRepository.currentUser)
+            var wasSignedIn by remember { mutableStateOf(user != null) }
+            LaunchedEffect(user) {
+                if (user != null) {
+                    wasSignedIn = true
+                } else if (wasSignedIn) {
+                    wasSignedIn = false
+                    navController.openSignInClearingStack()
+                }
+            }
 
             MakeItSoTheme {
                 Surface(
@@ -58,7 +84,7 @@ class MainActivity : ComponentActivity() {
                     ) { innerPadding ->
                         NavHost(
                             navController = navController,
-                            startDestination = TodoListRoute,
+                            startDestination = startDestination,
                             modifier = Modifier.padding(innerPadding)
                         ) {
                             composable<HomeRoute> { HomeScreen(
@@ -75,16 +101,14 @@ class MainActivity : ComponentActivity() {
                                 }
                             ) }
                             composable<SettingsRoute> { SettingsScreen(
-                                openHomeScreen = {
-                                    navController.navigate(TodoListRoute) { launchSingleTop = true }
-                                },
-                                openSignInScreen = {
-                                    navController.navigate(SignInRoute) { launchSingleTop = true }
+                                showErrorSnackbar = { errorMessage ->
+                                    val message = getErrorMessage(errorMessage)
+                                    scope.launch { snackbarHostState.showSnackbar(message) }
                                 }
                             ) }
                             composable<SignInRoute> { SignInScreen(
                                 openHomeScreen = {
-                                    navController.navigate(TodoListRoute) { launchSingleTop = true }
+                                    navController.openProtectedZone()
                                 },
                                 openSignUpScreen = {
                                     navController.navigate(SignUpRoute) { launchSingleTop = true }
@@ -96,7 +120,7 @@ class MainActivity : ComponentActivity() {
                             ) }
                             composable<SignUpRoute> { SignUpScreen(
                                 openHomeScreen = {
-                                    navController.navigate(TodoListRoute) { launchSingleTop = true }
+                                    navController.openProtectedZone()
                                 },
                                 showErrorSnackbar = { errorMessage ->
                                     val message = getErrorMessage(errorMessage)
@@ -105,7 +129,7 @@ class MainActivity : ComponentActivity() {
                             ) }
                             composable<TodoItemRoute> { TodoItemScreen(
                                 openTodoListScreen = {
-                                    navController.navigate(TodoListRoute) { launchSingleTop = true }
+                                    navController.popBackStack()
                                 },
                                 showErrorSnackbar = { errorMessage ->
                                     val message = getErrorMessage(errorMessage)
@@ -129,4 +153,14 @@ class MainActivity : ComponentActivity() {
             is ErrorMessage.IdError -> this@MainActivity.getString(error.message)
         }
     }
+}
+
+private fun NavHostController.openProtectedZone() = navigate(TodoListRoute) {
+    popUpTo(graph.id) { inclusive = true }
+    launchSingleTop = true
+}
+
+private fun NavHostController.openSignInClearingStack() = navigate(SignInRoute) {
+    popUpTo(graph.id) { inclusive = true }
+    launchSingleTop = true
 }

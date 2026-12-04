@@ -15,13 +15,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -34,7 +37,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.firebase.example.makeitso.R
 import com.google.firebase.example.makeitso.data.model.ErrorMessage
+import com.google.firebase.example.makeitso.ui.shared.AuthWithGoogleButton
+import com.google.firebase.example.makeitso.ui.shared.AuthWithPasskeyButton
 import com.google.firebase.example.makeitso.ui.shared.StandardButton
+import com.google.firebase.example.makeitso.ui.shared.findActivity
 import com.google.firebase.example.makeitso.ui.theme.DarkBlue
 import com.google.firebase.example.makeitso.ui.theme.MakeItSoTheme
 import kotlinx.serialization.Serializable
@@ -50,13 +56,28 @@ fun SignInScreen(
     viewModel: SignInViewModel = hiltViewModel()
 ) {
     val shouldRestartApp by viewModel.shouldRestartApp.collectAsStateWithLifecycle()
+    val activity = LocalContext.current.findActivity()
 
-    if (shouldRestartApp) {
-        openHomeScreen()
-    } else {
+    // При открытии экрана входа сразу показываем системный диалог:
+    // сохранённые пароли и Google-аккаунты в одном окне (один раз, не при повороте экрана).
+    var systemDialogShown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!systemDialogShown) {
+            systemDialogShown = true
+            viewModel.signInWithSystemDialog(activity, showErrorSnackbar, silent = true)
+        }
+    }
+
+    LaunchedEffect(shouldRestartApp) {
+        if (shouldRestartApp) openHomeScreen()
+    }
+
+    if (!shouldRestartApp) {
         SignInScreenContent(
             openSignUpScreen = openSignUpScreen,
             signIn = viewModel::signIn,
+            onGoogleClick = { viewModel.signInWithSystemDialog(activity, showErrorSnackbar) },
+            onPasskeyClick = { viewModel.signInWithPasskey(activity, showErrorSnackbar) },
             showErrorSnackbar = showErrorSnackbar
         )
     }
@@ -67,6 +88,8 @@ fun SignInScreen(
 fun SignInScreenContent(
     openSignUpScreen: () -> Unit,
     signIn: (String, String, (ErrorMessage) -> Unit) -> Unit,
+    onGoogleClick: () -> Unit,
+    onPasskeyClick: () -> Unit,
     showErrorSnackbar: (ErrorMessage) -> Unit
 ) {
     var email by remember { mutableStateOf("") }
@@ -142,8 +165,11 @@ fun SignInScreenContent(
 
                 Spacer(Modifier.size(16.dp))
 
-                //TODO: Uncomment line below when Google Authentication is implemented
-                //AuthWithGoogleButton(R.string.sign_in_with_google) { }
+                AuthWithGoogleButton(R.string.sign_in_with_google, onGoogleClick)
+
+                Spacer(Modifier.size(16.dp))
+
+                AuthWithPasskeyButton(R.string.sign_in_with_passkey, onPasskeyClick)
             }
 
             Column(
@@ -177,6 +203,8 @@ fun SignInScreenPreview() {
         SignInScreenContent(
             openSignUpScreen = {},
             signIn = { _, _, _ -> },
+            onGoogleClick = {},
+            onPasskeyClick = {},
             showErrorSnackbar = {}
         )
     }
