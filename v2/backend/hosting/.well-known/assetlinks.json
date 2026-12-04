@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.google.firebase.example.makeitso",
+      "sha256_cert_fingerprints": [
+        "9A:3C:CF:53:4D:7F:7C:F3:FD:1F:C1:0D:4E:BE:12:C7:6D:93:0D:72:A3:A0:2C:C9:1D:B4:F9:CE:84:95:0E:50"
+      ]
+    }
+  }
+]
