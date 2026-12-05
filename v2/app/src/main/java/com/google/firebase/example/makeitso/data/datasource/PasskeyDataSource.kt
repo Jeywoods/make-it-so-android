@@ -26,6 +26,12 @@ data class PasskeyOptions(
     val challenge: String
 )
 
+private const val TAG = "PasskeyAuth"
+private const val REGISTER_OPTIONS = "/passkeys/register/options"
+private const val REGISTER_VERIFY = "/passkeys/register/verify"
+private const val SIGN_IN_OPTIONS = "/passkeys/sign-in/options"
+private const val SIGN_IN_VERIFY = "/passkeys/sign-in/verify"
+
 /**
  * Uses Credential Manager for passkey creation/assertion and talks to the
  * passkey relying-party server for challenge creation and verification.
@@ -150,13 +156,5 @@ class PasskeyDataSource @Inject constructor(
             "Invalid passkey options response"
         }
         return PasskeyOptions(optionsJson, challenge)
-    }
-
-    companion object {
-        private const val TAG = "PasskeyAuth"
-        private const val REGISTER_OPTIONS = "/passkeys/register/options"
-        private const val REGISTER_VERIFY = "/passkeys/register/verify"
-        private const val SIGN_IN_OPTIONS = "/passkeys/sign-in/options"
-        private const val SIGN_IN_VERIFY = "/passkeys/sign-in/verify"
     }
 }
